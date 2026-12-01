@@ -22,11 +22,11 @@
 ## 能做什么
 
 - 列出你有权限的课程，查看课程目录；
-- 读取课时的正文和字幕（较长时分页读取）；
+- 分页读取课时正文，以及当前服务为该课时提供的学习材料或字幕；
 - 按你的权限搜索课程内容；
 - 围绕课程内容提问，回答会引用课时标题并附课时链接。
 
-免费用户只能读到课程目录、免费预览课时和图文试读段；会员按自己有权限的课程读取全文与字幕。具体口径以 [justincourse.com/skills](https://justincourse.com/skills) 介绍页为准。
+免费用户可以读课程目录、免费预览课时和图文试读段。会员可以读取有权限的课时正文，以及当前服务为该课时提供的学习材料或字幕。具体口径见 [justincourse.com/skills](https://justincourse.com/skills)。
 
 ## 说明
 
@@ -122,9 +122,10 @@ npx skills add justincourse/justincourse-skills
 
 | 本仓库版本 | MCP 服务端 `serverInfo.version` |
 | :--- | :--- |
+| 0.2.0 | 0.2.0 |
 | 0.1.0 | 0.1.0 |
 
-服务端 `serverInfo` 为 `{ name: "justincourse", version: "0.1.0" }`。变更记录见 [CHANGELOG.md](./CHANGELOG.md)。
+0.2.0 对应的服务端 `serverInfo` 为 `{ name: "justincourse", version: "0.2.0" }`。变更记录见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## 隐私与权限
 

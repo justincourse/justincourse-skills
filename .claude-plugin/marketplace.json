@@ -10,7 +10,7 @@
       "name": "justincourse",
       "source": "./",
       "description": "接入 justincourse.com 的 MCP 服务，并附带使用流程 skill。只读，仅限你已有权限的内容。",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "learning",
       "tags": ["justincourse", "mcp", "courses"]
     }

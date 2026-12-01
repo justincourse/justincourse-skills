@@ -13,8 +13,8 @@ description: 通过 justincourse MCP 服务读取用户在 justincourse.com 有�
 
 ## 流程
 
-1. **先定位，再取内容。** 用 `search_content` 搜索，或用 `list_my_courses` / `get_course_outline` 查看课程和目录，确定是哪门课、哪个课时。
-2. **再用 `get_lesson` 取课时内容。** 正文和字幕较长时会分页，用返回的 `nextCursor` 继续取。只取回答问题需要的部分，不要一次性把整门课翻完。
+1. **先定位，再取内容。** 用 `search_content` 搜索，或用 `list_my_courses` / `get_course_outline` 查看课程和目录，确定是哪门课、哪个课时。有完整课程权限时，如果大纲带 `course.agentGuide`，可用它了解这门课的学习顺序和先修要求。
+2. **再用 `get_lesson` 取课时内容。** 先读正文，再按 `page.nextCursor` 取回答问题需要的页。有完整课时权限时，正文之后是已有的学习材料；视频课时有材料就不附字幕，没有材料才附可用字幕。工具说明或参数里列出 `includeSubtitles` 时，才可在第一页用它选择：`true` 附字幕，`false` 不附。翻页只传课程、课时和 `cursor`，不要再传 `includeSubtitles`，游标已保留这次选择。没有列出这个参数时，不要传它，直接按游标读取。
 3. **回答时引用来源。** 写明课时标题，并附该课时的链接（用工具结果里返回的页面 URL，不要自己拼）。
 4. **遇到锁定内容，不要编造。** 工具返回「锁定」时，只依据返回的标题、简介等已有信息作答；说明需要哪个套餐才能查看，并给出定价页链接 https://justincourse.com/pricing 。没有取到的内容不要猜、不要凭印象补全。
 5. **默认用中文回答。** 用户用其他语言提问时，跟随用户的语言。
