@@ -30,7 +30,14 @@
 
 ## 说明
 
-AI 助手接入不计入任何套餐，能读到什么只取决于你在网站上已有的权限。功能范围与调用上限可能调整，以介绍页 [justincourse.com/skills](https://justincourse.com/skills) 为准。
+能读到什么只取决于你在网站上已有的权限。
+
+调用按点数（credits）计算，分两种：
+
+- **每周点数**：付费会员才有，额度与会员身份有关，每周一 00:00（北京时间，UTC+8）统一重置，没用完的不累积；
+- **永久点数**：每个注册账号都有一份初始额度，不过期、不重置，用完为止。
+
+列出课程、查看目录和查询用量不扣点；搜索和读取课时新的一页会扣点，本周已经读过的同一页再读不再扣点。先扣每周点数，用完再扣永久点数，两者都用完时服务会拒绝该次调用。可以随时调用 `get_usage` 查看自己的用量、上限与重置时间。具体额度、计费表与调用频率上限可能调整，以介绍页 [justincourse.com/skills](https://justincourse.com/skills) 为准。
 
 ## 接入方法
 
@@ -122,10 +129,11 @@ npx skills add justincourse/justincourse-skills
 
 | 本仓库版本 | MCP 服务端 `serverInfo.version` |
 | :--- | :--- |
+| 0.3.0 | 0.3.0 |
 | 0.2.0 | 0.2.0 |
 | 0.1.0 | 0.1.0 |
 
-0.2.0 对应的服务端 `serverInfo` 为 `{ name: "justincourse", version: "0.2.0" }`。变更记录见 [CHANGELOG.md](./CHANGELOG.md)。
+0.3.0 对应的服务端 `serverInfo` 为 `{ name: "justincourse", version: "0.3.0" }`。变更记录见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## 隐私与权限
 
