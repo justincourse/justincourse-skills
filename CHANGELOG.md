@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03（key 本地存放约定，版本不变）
+
+- 新增 key 本地存放约定：个人 API Key 放 `~/.justincourse/user_key`（默认），管理员 key 放 `~/.justincourse/admin_key`。README 给出用户自己保存 key 的命令：macOS / Linux 终端无回显输入、macOS 弹窗输入（可由 Agent 代为运行，key 不进对话）、Windows PowerShell。
+- README 新增「让客户端读这个文件」：Claude Code 用 `headersHelper` 每次连接时从文件读取 key，文件不存在时自动改走 OAuth（已用 Claude Code 2.1.334 实测）；Codex 用 `--bearer-token-env-var`；只支持静态请求头的客户端在命令里引用 `$(cat ~/.justincourse/user_key)`。
+- skill 新增 key 相关规则：Agent 不索要、不读取、不打印 key，只检查文件是否存在，配置时引用文件而不写明文。
+- 插件 `.mcp.json` 仍只用 OAuth。服务端工具与 `serverInfo.version` 不变，仍为 0.3.0。
+
 ## 2026-12-03（README 更新，版本不变）
 
 - 新增「用个人 API Key 接入」一节：只支持请求头的客户端（Cline、Qwen Code、CodeBuddy 等）可以在账户页「AI 助手接入」创建个人 API Key，用 `Authorization: Bearer` 接入；附通用配置示例与 key 的安全使用提示。

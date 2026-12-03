@@ -11,6 +11,13 @@ description: 通过 justincourse MCP 服务读取用户在 justincourse.com 有�
 
 首次使用时，客户端会打开浏览器，让你登录 justincourse.com 并授权。授权随时可以撤销：账户页「已授权应用」（`/authorized-apps`）。服务全部只读，且只能读到你本来就有权限的内容。
 
+只支持请求头的客户端可以改用个人 API Key（`jck_` 开头），本机约定存放在 `~/.justincourse/user_key`；管理员 key（`jcak_` 开头）存放在 `~/.justincourse/admin_key`。涉及 key 时，Agent 必须遵守：
+
+- **不经手 key。** 不要让用户把 key 发进对话，不要读取、打印、复制 key 文件的内容，不要把 key 写进项目文件、提交或日志。用户主动贴出 key 时，提醒对方去账户页撤销这把 key，再新建一把。
+- **只检查文件在不在。** 需要确认时只运行 `test -s ~/.justincourse/user_key && echo 已存在`，不要用 `cat`、`head` 之类会输出内容的命令。
+- **保存由用户自己完成。** 让用户在自己的终端里运行 README「key 存在哪里」一节的无回显命令。在 macOS 上，可以代为运行那一节的弹窗命令：key 只输入在系统密码框里，输出只有「已保存」。
+- **配置客户端时引用文件，不写明文。** 用 README「让客户端读这个文件」一节的写法，例如 Claude Code 的 `headersHelper`，或命令里的 `$(cat ~/.justincourse/user_key)`。
+
 ## 流程
 
 1. **先定位，再取内容。** 用 `search_content` 搜索，或用 `list_my_courses` / `get_course_outline` 查看课程和目录，确定是哪门课、哪个课时。有完整课程权限时，如果大纲带 `course.agentGuide`，可用它了解这门课的学习顺序和先修要求。
