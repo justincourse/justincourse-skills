@@ -9,11 +9,11 @@
 
 本仓库是 JustinCourse 课程助手的公开仓库：让 AI 助手（Claude Code、Codex、Cursor、claude.ai 等）通过 MCP 读取你在 [justincourse.com](https://justincourse.com) 已有权限的课程内容。
 
-*English summary: client config and a usage skill for the justincourse.com MCP server at `https://justincourse.com/api/mcp`. Read-only; signs in with your own justincourse.com account via OAuth.*
+*English summary: client config and a usage skill for the justincourse.com MCP server at `https://justincourse.com/api/mcp`. Read-only; signs in with your own justincourse.com account via OAuth, or with a personal API key for clients that only support static headers.*
 
 ## 这是什么
 
-- 一个 MCP 服务：`https://justincourse.com/api/mcp`（无状态 Streamable HTTP，用你自己的 justincourse.com 账号通过 OAuth 登录授权）。
+- 一个 MCP 服务：`https://justincourse.com/api/mcp`（无状态 Streamable HTTP，用你自己的 justincourse.com 账号通过 OAuth 登录授权；只支持请求头的客户端可改用个人 API Key）。
 - 一个使用流程 skill（`skills/justincourse-courses/SKILL.md`）：告诉模型怎么定位课时、翻页、引用来源、处理锁定内容。
 - 一个 Claude Code 插件 + marketplace 清单，一条命令装好服务配置和 skill。
 
@@ -115,6 +115,31 @@ Cursor 对需要登录的远程服务使用授权码 + PKCE 的 OAuth 流程，�
 
 文档：<https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp>。未能核实：界面菜单名称随版本调整较多，以你当前看到的为准；本服务尚未在 claude.ai 上做过实际连接测试。
 
+### 用个人 API Key 接入（只支持请求头的客户端）
+
+能用登录授权（OAuth）的客户端仍推荐 OAuth。Cline、Qwen Code、CodeBuddy 等只支持静态请求头的客户端，可以改用个人 API Key：
+
+1. 登录 justincourse.com，在账户页「AI 助手接入」（<https://justincourse.com/authorized-apps>）创建个人 API Key。每人最多 5 把有效 key，有效期 30 / 90 / 365 天可选；完整 key 只在创建时显示一次，请立即保存。
+2. 在客户端的 MCP 配置里，服务地址填 `https://justincourse.com/api/mcp`，传输方式选 HTTP（Streamable HTTP），加请求头 `Authorization: Bearer <你的 key>`。
+
+```json
+{
+  "mcpServers": {
+    "justincourse": {
+      "type": "http",
+      "url": "https://justincourse.com/api/mcp",
+      "headers": { "Authorization": "Bearer jck_你的key" }
+    }
+  }
+}
+```
+
+上面是通用写法，字段名以你的客户端文档为准；`jck_你的key` 是占位符，请在本地自己替换成真实 key。各客户端的具体命令见 [justincourse.com/skills](https://justincourse.com/skills) 的「更多」菜单。
+
+安全提示：不要把真实 key 粘贴进和 Agent 的对话，也不要写进项目仓库里的文件，只放在用户级配置里。用命令行添加时，可以先 `read -rs JUSTINCOURSE_KEY` 无回显读入，再在命令里引用 `$JUSTINCOURSE_KEY`，用完 `unset JUSTINCOURSE_KEY`，避免 key 留在终端历史里。key 泄露或不用了，随时在同一页撤销。
+
+用 key 接入与登录授权的权限、点数和调用频率上限完全相同。
+
 ### 只安装 skill（通用方式）
 
 支持 [`skills`](https://github.com/vercel-labs/skills) 命令行工具的客户端，可以只装使用流程 skill（不含服务配置，服务仍需按上面的方式单独接入）：
@@ -139,7 +164,7 @@ npx skills add justincourse/justincourse-skills
 
 - **只读**：所有工具都只读取内容，不会修改你的账号、订单或学习记录。
 - **只读你已有权限的内容**：与你登录网站时能看到的一致；没有权限的课时只会返回锁定信息，不会返回正文。
-- **你来控制授权**：授权范围为 `courses:read offline_access`。随时可以在 justincourse.com 账户页的「已授权应用」（`/authorized-apps`）撤销，撤销后该客户端不能再访问。
+- **你来控制授权**：登录授权的范围为 `courses:read offline_access`；个人 API Key 等同只读的 `courses:read`。两者都可以随时在 justincourse.com 账户页「AI 助手接入」（`/authorized-apps`）撤销，撤销后该客户端不能再访问。
 - 服务端会为安全与限流记录调用日志，具体说明以介绍页为准。
 - 本仓库不包含任何付费内容、测试账号、密码或密钥。
 

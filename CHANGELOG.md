@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03（README 更新，版本不变）
+
+- 新增「用个人 API Key 接入」一节：只支持请求头的客户端（Cline、Qwen Code、CodeBuddy 等）可以在账户页「AI 助手接入」创建个人 API Key，用 `Authorization: Bearer` 接入；附通用配置示例与 key 的安全使用提示。
+- 「隐私与权限」补充 API Key 的权限与撤销方式。服务端工具与 `serverInfo.version` 不变，仍为 0.3.0。
+
 ## 0.3.0 - 2026-12-02
 
 以下变化对应 MCP 服务端 0.3.0。当前连接支持的功能以服务返回的工具说明为准。
