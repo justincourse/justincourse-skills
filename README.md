@@ -120,7 +120,61 @@ Cursor 对需要登录的远程服务使用授权码 + PKCE 的 OAuth 流程，�
 能用登录授权（OAuth）的客户端仍推荐 OAuth。Cline、Qwen Code、CodeBuddy 等只支持静态请求头的客户端，可以改用个人 API Key：
 
 1. 登录 justincourse.com，在账户页「AI 助手接入」（<https://justincourse.com/authorized-apps>）创建个人 API Key。每人最多 5 把有效 key，有效期 30 / 90 / 365 天可选；完整 key 只在创建时显示一次，请立即保存。
-2. 在客户端的 MCP 配置里，服务地址填 `https://justincourse.com/api/mcp`，传输方式选 HTTP（Streamable HTTP），加请求头 `Authorization: Bearer <你的 key>`。
+2. 把 key 存进本机的 `~/.justincourse/user_key`（做法见下一节「key 存在哪里」），之后各个客户端都从这个文件读取。
+3. 在客户端的 MCP 配置里，服务地址填 `https://justincourse.com/api/mcp`，传输方式选 HTTP（Streamable HTTP），加请求头 `Authorization: Bearer <你的 key>`。
+
+#### key 存在哪里
+
+约定放在你的用户目录下的 `~/.justincourse/`：
+
+| 文件 | 内容 |
+| :--- | :--- |
+| `~/.justincourse/user_key` | 个人 API Key（`jck_` 开头），默认就用这个 |
+| `~/.justincourse/admin_key` | 管理员 key（`jcak_` 开头），只有站点管理员会用到 |
+
+目录权限 `700`、文件权限 `600`，文件里只有 key 本身一行。不要放进任何项目仓库。
+
+**由你自己保存，不要交给 Agent。** 在你自己的终端里运行下面这条命令（macOS / Linux，bash 和 zsh 都可以），粘贴 key 时屏幕上不显示，也不会留在终端历史里：
+
+```bash
+mkdir -p ~/.justincourse && chmod 700 ~/.justincourse && printf '粘贴你的 key（输入时不显示）：' && IFS= read -rs k && echo && case "$k" in jck_*) (umask 077 && printf '%s' "$k" > ~/.justincourse/user_key) && echo '已保存到 ~/.justincourse/user_key' ;; *) echo '不是 jck_ 开头的 key，没有保存' ;; esac; unset k
+```
+
+macOS 上也可以用弹窗输入。这条命令可以由 Agent 代为运行：key 只输入在系统弹出的密码框里，命令输出只有「已保存」，key 不会出现在对话中：
+
+```bash
+mkdir -p ~/.justincourse && chmod 700 ~/.justincourse && k=$(osascript -e 'text returned of (display dialog "粘贴你的 JustinCourse API Key（jck_ 开头）" default answer "" with hidden answer with title "JustinCourse")') && case "$k" in jck_*) (umask 077 && printf '%s' "$k" > ~/.justincourse/user_key) && echo '已保存到 ~/.justincourse/user_key' ;; *) echo '不是 jck_ 开头的 key，没有保存' ;; esac; unset k
+```
+
+Windows PowerShell（未在 Windows 上实测）：
+
+```powershell
+$d = Join-Path $HOME '.justincourse'; New-Item -ItemType Directory -Force -Path $d | Out-Null; $s = Read-Host '粘贴你的 key（输入时不显示）' -AsSecureString; $k = [Net.NetworkCredential]::new('', $s).Password; if ($k -like 'jck_*') { [IO.File]::WriteAllText((Join-Path $d 'user_key'), $k); '已保存' } else { '不是 jck_ 开头的 key，没有保存' }; Remove-Variable k, s
+```
+
+管理员 key 的保存方式相同，只需把命令里的 `user_key` 换成 `admin_key`，`jck_` 换成 `jcak_`。
+
+换 key 时重新运行一次即可，旧内容会被覆盖。确认文件已存在、但不显示内容：`test -s ~/.justincourse/user_key && echo 已存在`。
+
+#### 让客户端读这个文件
+
+**Claude Code**：用 `headersHelper`，每次连接时从文件读 key，key 不会写进 Claude Code 的配置文件。请在你自己的终端里运行（Claude Code 会话里不允许用 stdin 添加服务）：
+
+```bash
+claude mcp add-json -s user justincourse - <<'EOF'
+{"type":"http","url":"https://justincourse.com/api/mcp","headersHelper":"f=\"$HOME/.justincourse/user_key\"; if [ -s \"$f\" ]; then printf '{\"Authorization\":\"Bearer %s\"}' \"$(cat \"$f\")\"; else echo '{}'; fi"}
+EOF
+```
+
+文件不存在时，这段命令什么请求头都不加，Claude Code 会改走登录授权（OAuth）。这一点已在本机用 Claude Code 2.1.334 实测。上面的插件配置（`.mcp.json`）仍然只用 OAuth，不读这个文件。
+
+**Codex**：可以继续用 OAuth（见上文）。如果要用 key，先在 `~/.zshrc` 或 `~/.bashrc` 加一行 `export JUSTINCOURSE_KEY="$(cat ~/.justincourse/user_key 2>/dev/null)"`，然后：
+
+```bash
+codex mcp add justincourse --url https://justincourse.com/api/mcp --bearer-token-env-var JUSTINCOURSE_KEY
+```
+
+**只支持静态请求头的客户端**（Cline、Qwen Code、CodeBuddy 等）：用命令行添加时，在请求头里写 `$(cat ~/.justincourse/user_key)`，例如 `--header "Authorization: Bearer $(cat ~/.justincourse/user_key)"`。这样 key 不会出现在命令和终端历史里，但会写进该客户端的用户级配置。手动编辑 JSON 配置时，按下面的通用写法，在本地把占位符换成真实 key：
 
 ```json
 {
@@ -136,7 +190,7 @@ Cursor 对需要登录的远程服务使用授权码 + PKCE 的 OAuth 流程，�
 
 上面是通用写法，字段名以你的客户端文档为准；`jck_你的key` 是占位符，请在本地自己替换成真实 key。各客户端的具体命令见 [justincourse.com/skills](https://justincourse.com/skills) 的「更多」菜单。
 
-安全提示：不要把真实 key 粘贴进和 Agent 的对话，也不要写进项目仓库里的文件，只放在用户级配置里。用命令行添加时，可以先 `read -rs JUSTINCOURSE_KEY` 无回显读入，再在命令里引用 `$JUSTINCOURSE_KEY`，用完 `unset JUSTINCOURSE_KEY`，避免 key 留在终端历史里。key 泄露或不用了，随时在同一页撤销。
+安全提示：不要把真实 key 粘贴进和 Agent 的对话，也不要写进项目仓库里的文件；只放在 `~/.justincourse/` 和客户端的用户级配置里。key 泄露或不用了，随时在同一页撤销，再按上面的命令换上新 key。
 
 用 key 接入与登录授权的权限、点数和调用频率上限完全相同。
 
@@ -166,6 +220,7 @@ npx skills add justincourse/justincourse-skills
 - **只读你已有权限的内容**：与你登录网站时能看到的一致；没有权限的课时只会返回锁定信息，不会返回正文。
 - **你来控制授权**：登录授权的范围为 `courses:read offline_access`；个人 API Key 等同只读的 `courses:read`。两者都可以随时在 justincourse.com 账户页「AI 助手接入」（`/authorized-apps`）撤销，撤销后该客户端不能再访问。
 - 服务端会为安全与限流记录调用日志，具体说明以介绍页为准。
+- 个人 API Key 只保存在你本机的 `~/.justincourse/` 和客户端配置里。本仓库的 skill 要求 Agent 不索要、不读取、不打印 key 的内容。
 - 本仓库不包含任何付费内容、测试账号、密码或密钥。
 
 ## 相关链接
