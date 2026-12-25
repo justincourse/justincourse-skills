@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 - 2026-12-25
+
+以下变化对应 MCP 服务端 0.4.0。当前连接支持的功能以服务返回的工具说明为准。
+
+- `get_lesson` 新增参数 `startWith`：第一页传 `"material"` 时，从写给 AI 助手的学习材料读起。该课时没有材料时从正文读起，并附 `MATERIAL_UNAVAILABLE` 提示。同一段文字用两种方式读，各扣一次点数。
+- 每周点数的范围：只有买断课程、没有订阅的账号，每周点数只能用于买断过的课程和搜索，`get_usage` 会返回 `weeklyScope: "purchased_courses"`。
+- `USAGE_LIMIT_EXCEEDED` 附定价页链接 `pricingUrl`。
+- 新增读取课时数的限制，用来防止批量抓取，所有账号都一样：24 小时内最多开始读 20 节不同的课时，30 天内最多 80 节。读过的课时可以继续读。超出时返回 `LESSON_READ_LIMIT` 和 `retryAfterSeconds`，`get_usage` 的 `lessonReads` 可以看到已用数量。
+- skill 流程更新：动手做事时先读学习材料，遇到上面两种限制时不重试。
+
 ## 2026-12-03（key 本地存放约定，版本不变）
 
 - 新增 key 本地存放约定：个人 API Key 放 `~/.justincourse/user_key`（默认），管理员 key 放 `~/.justincourse/admin_key`。README 给出用户自己保存 key 的命令：macOS / Linux 终端无回显输入、macOS 弹窗输入（可由 Agent 代为运行，key 不进对话）、Windows PowerShell。
