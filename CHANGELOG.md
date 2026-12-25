@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26（个人 API Key，版本不变）
+
+- 每人的有效 key 由最多 5 把改为 20 把，可以给每个 Agent 单独建一把；账户页可以改名、更换，并查看近 30 天调用次数。
+- 除 `Authorization: Bearer <key>` 外，服务也接受 `Authorization: <key>` 和 `X-API-Key: <key>`。
+- 服务端工具与 `serverInfo.version` 不变，仍为 0.4.0。
+
 ## 0.4.0 - 2026-12-25
 
 以下变化对应 MCP 服务端 0.4.0。当前连接支持的功能以服务返回的工具说明为准。

@@ -122,9 +122,9 @@ Cursor 对需要登录的远程服务使用授权码 + PKCE 的 OAuth 流程，�
 
 能用登录授权（OAuth）的客户端仍推荐 OAuth。Cline、Qwen Code、CodeBuddy 等只支持静态请求头的客户端，可以改用个人 API Key：
 
-1. 登录 justincourse.com，在账户页「AI 助手接入」（<https://justincourse.com/authorized-apps>）创建个人 API Key。每人最多 5 把有效 key，有效期 30 / 90 / 365 天可选；完整 key 只在创建时显示一次，请立即保存。
+1. 登录 justincourse.com，在账户页「AI 助手接入」（<https://justincourse.com/authorized-apps>）创建个人 API Key。每人最多 20 把有效 key，建议每个 Agent 单独建一把，丢了只处理那一把；有效期 30 / 90 / 365 天可选；完整 key 只在创建时显示一次，请立即保存。
 2. 把 key 存进本机的 `~/.justincourse/user_key`（做法见下一节「key 存在哪里」），之后各个客户端都从这个文件读取。
-3. 在客户端的 MCP 配置里，服务地址填 `https://justincourse.com/api/mcp`，传输方式选 HTTP（Streamable HTTP），加请求头 `Authorization: Bearer <你的 key>`。
+3. 在客户端的 MCP 配置里，服务地址填 `https://justincourse.com/api/mcp`，传输方式选 HTTP（Streamable HTTP），加请求头 `Authorization: Bearer <你的 key>`。也可以写成 `Authorization: <你的 key>` 或 `X-API-Key: <你的 key>`。不要同时发送两个不同的 key，也不要把 key 写进服务地址。
 
 #### key 存在哪里
 
@@ -191,9 +191,9 @@ codex mcp add justincourse --url https://justincourse.com/api/mcp --bearer-token
 }
 ```
 
-上面是通用写法，字段名以你的客户端文档为准；`jck_你的key` 是占位符，请在本地自己替换成真实 key。各客户端的具体命令见 [justincourse.com/skills](https://justincourse.com/skills) 的「更多」菜单。
+上面是通用写法，字段名以你的客户端文档为准；`jck_你的key` 是占位符，请在本地自己替换成真实 key。各客户端的具体命令见 [justincourse.com/skills](https://justincourse.com/skills) 的「更多」菜单。只支持本地（stdio）服务的客户端可以用 `mcp-remote` 转接，配置见同一页的「其他 MCP 客户端」。
 
-安全提示：不要把真实 key 粘贴进和 Agent 的对话，也不要写进项目仓库里的文件；只放在 `~/.justincourse/` 和客户端的用户级配置里。key 泄露或不用了，随时在同一页撤销，再按上面的命令换上新 key。
+安全提示：不要把真实 key 粘贴进和 Agent 的对话，也不要写进项目仓库里的文件；只放在 `~/.justincourse/` 和客户端的用户级配置里。key 泄露或不用了，随时在同一页点「更换」（名称和到期时间不变，旧 key 立即失效）或撤销，再按上面的命令换上新 key。
 
 用 key 接入与登录授权的权限、点数和调用频率上限完全相同。
 
