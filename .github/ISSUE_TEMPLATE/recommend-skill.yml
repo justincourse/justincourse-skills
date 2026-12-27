@@ -1,0 +1,39 @@
+name: 推荐一个 skill
+description: 觉得某个 skill 好用，想让它进「Skills 精选」
+title: "推荐："
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里是公开的，别写密码、API Key 或个人信息。
+        推荐了不一定会收录。我们会先看它是谁发布的、许可是什么、会让 AI 做什么，也会自己装一遍。
+  - type: input
+    id: repo
+    attributes:
+      label: 仓库地址
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: skill 名称
+      description: 一个仓库里有好几个的话，写你推荐的那个。
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 你用它做过什么
+      description: 说一件具体的事，好用在哪，有没有碰到过问题。
+    validations:
+      required: true
+  - type: dropdown
+    id: relation
+    attributes:
+      label: 它是谁做的
+      options:
+        - 不是我做的
+        - 是我做的，或者我参与了
+    validations:
+      required: true
